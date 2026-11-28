@@ -178,9 +178,6 @@ export function ReadAloudView() {
       <PageHeader
         title="Read aloud"
         subtitle="Paste or type text, then select Read to loop or click any word to start from there."
-        action={
-          <ReadingSpeedButton />
-        }
       />
 
       <label
@@ -236,9 +233,44 @@ export function ReadAloudView() {
           background: "#fff",
           font: "inherit",
           lineHeight: 1.7,
-          marginBottom: 18,
+          marginBottom: 10,
         }}
       />
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: 8,
+          marginBottom: 8,
+        }}
+      >
+        <ReadingSpeedButton />
+        <button
+          type="button"
+          className="lale-btn"
+          onClick={play}
+          disabled={!supported || !text.trim()}
+          aria-label={isPlaying ? "Stop reading" : "Read text aloud"}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 7,
+            border: "none",
+            borderRadius: 8,
+            padding: "9px 13px",
+            cursor: supported && text.trim() ? "pointer" : "not-allowed",
+            background: isPlaying ? C.cobalt : C.turquoise,
+            color: isPlaying ? "#fff" : "#04292A",
+            fontWeight: 700,
+            opacity: supported && text.trim() ? 1 : 0.55,
+          }}
+        >
+          {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+          {isPlaying ? "Stop" : "Read"}
+        </button>
+      </div>
 
       <section
         aria-label="Text being read"
@@ -253,43 +285,6 @@ export function ReadAloudView() {
           padding: "12px clamp(16px, 3vw, 26px)",
         }}
       >
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 1,
-            display: "flex",
-            justifyContent: "flex-end",
-            marginBottom: 8,
-            paddingBottom: 4,
-            background: "#fff",
-          }}
-        >
-          <button
-            type="button"
-            className="lale-btn"
-            onClick={play}
-            disabled={!supported || !text.trim()}
-            aria-label={isPlaying ? "Stop reading" : "Read text aloud"}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              border: "none",
-              borderRadius: 8,
-              padding: "9px 13px",
-              cursor: supported && text.trim() ? "pointer" : "not-allowed",
-              background: isPlaying ? C.cobalt : C.turquoise,
-              color: isPlaying ? "#fff" : "#04292A",
-              fontWeight: 700,
-              opacity: supported && text.trim() ? 1 : 0.55,
-              boxShadow: "0 2px 8px rgba(19,42,51,0.16)",
-            }}
-          >
-            {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-            {isPlaying ? "Stop" : "Read"}
-          </button>
-        </div>
         <div
           ref={textDisplayRef}
           style={{
