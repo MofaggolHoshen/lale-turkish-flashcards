@@ -29,7 +29,7 @@ export function ReadAloudView() {
   const [activeWordIndex, setActiveWordIndex] = useState(-1);
   const [selectedPassage, setSelectedPassage] =
     useState<SelectedPassage | null>(null);
-  const textDisplayRef = useRef<HTMLElement>(null);
+  const textDisplayRef = useRef<HTMLDivElement>(null);
   const playingRef = useRef(false);
   const runIdRef = useRef(0);
   const supported = isSpeechSupported();
@@ -179,32 +179,7 @@ export function ReadAloudView() {
         title="Read aloud"
         subtitle="Paste or type text, then select Read to loop or click any word to start from there."
         action={
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <ReadingSpeedButton />
-            <button
-              type="button"
-              className="lale-btn"
-              onClick={play}
-              disabled={!supported || !text.trim()}
-              aria-label={isPlaying ? "Stop reading" : "Read text aloud"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 7,
-                border: "none",
-                borderRadius: 8,
-                padding: "9px 13px",
-                cursor: supported && text.trim() ? "pointer" : "not-allowed",
-                background: isPlaying ? C.cobalt : C.turquoise,
-                color: isPlaying ? "#fff" : "#04292A",
-                fontWeight: 700,
-                opacity: supported && text.trim() ? 1 : 0.55,
-              }}
-            >
-              {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-              {isPlaying ? "Stop" : "Read"}
-            </button>
-          </div>
+          <ReadingSpeedButton />
         }
       />
 
@@ -266,62 +241,106 @@ export function ReadAloudView() {
       />
 
       <section
-        ref={textDisplayRef}
         aria-label="Text being read"
         aria-live="off"
         style={{
           minHeight: 100,
+          maxHeight: "70vh",
+          overflowY: "auto",
           background: "#fff",
           border: `1px solid ${C.line}`,
           borderRadius: 10,
-          padding: "18px clamp(16px, 3vw, 26px)",
-          fontSize: 18,
-          lineHeight: 2,
-          whiteSpace: "pre-wrap",
-          overflowWrap: "anywhere",
+          padding: "12px clamp(16px, 3vw, 26px)",
         }}
       >
-        {text ? (
-          Array.from(text.matchAll(/\S+|\s+/g), (match) => {
-            if (/^\s+$/.test(match[0])) return match[0];
-            const currentWordIndex = wordIndex++;
-            return (
-              <button
-                key={`${match.index}-${currentWordIndex}`}
-                type="button"
-                onClick={() => void readFromWord(currentWordIndex)}
-                aria-label={`Read from ${match[0]}`}
-                title="Read from this word"
-                style={{
-                  appearance: "none",
-                  border: "none",
-                  padding: "0 1px",
-                  color: "inherit",
-                  font: "inherit",
-                  lineHeight: "inherit",
-                  userSelect: "text",
-                  borderRadius: 4,
-                  cursor: "pointer",
-                  background:
-                    activeWordIndex === currentWordIndex
-                      ? "#F3CE78"
-                      : "transparent",
-                  boxShadow:
-                    activeWordIndex === currentWordIndex
-                      ? "0 0 0 2px #F3CE78"
-                      : "none",
-                  transition: "background .12s ease",
-                }}
-              >
-                {match[0]}
-              </button>
-            );
-          })
-        ) : (
-          <span style={{ color: C.inkSoft }}>
-            Your text will appear here as you type.
-          </span>
-        )}
+        <div
+          style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 1,
+            display: "flex",
+            justifyContent: "flex-end",
+            marginBottom: 8,
+            paddingBottom: 4,
+            background: "#fff",
+          }}
+        >
+          <button
+            type="button"
+            className="lale-btn"
+            onClick={play}
+            disabled={!supported || !text.trim()}
+            aria-label={isPlaying ? "Stop reading" : "Read text aloud"}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 7,
+              border: "none",
+              borderRadius: 8,
+              padding: "9px 13px",
+              cursor: supported && text.trim() ? "pointer" : "not-allowed",
+              background: isPlaying ? C.cobalt : C.turquoise,
+              color: isPlaying ? "#fff" : "#04292A",
+              fontWeight: 700,
+              opacity: supported && text.trim() ? 1 : 0.55,
+              boxShadow: "0 2px 8px rgba(19,42,51,0.16)",
+            }}
+          >
+            {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+            {isPlaying ? "Stop" : "Read"}
+          </button>
+        </div>
+        <div
+          ref={textDisplayRef}
+          style={{
+            fontSize: 18,
+            lineHeight: 2,
+            whiteSpace: "pre-wrap",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {text ? (
+            Array.from(text.matchAll(/\S+|\s+/g), (match) => {
+              if (/^\s+$/.test(match[0])) return match[0];
+              const currentWordIndex = wordIndex++;
+              return (
+                <button
+                  key={`${match.index}-${currentWordIndex}`}
+                  type="button"
+                  onClick={() => void readFromWord(currentWordIndex)}
+                  aria-label={`Read from ${match[0]}`}
+                  title="Read from this word"
+                  style={{
+                    appearance: "none",
+                    border: "none",
+                    padding: "0 1px",
+                    color: "inherit",
+                    font: "inherit",
+                    lineHeight: "inherit",
+                    userSelect: "text",
+                    borderRadius: 4,
+                    cursor: "pointer",
+                    background:
+                      activeWordIndex === currentWordIndex
+                        ? "#F3CE78"
+                        : "transparent",
+                    boxShadow:
+                      activeWordIndex === currentWordIndex
+                        ? "0 0 0 2px #F3CE78"
+                        : "none",
+                    transition: "background .12s ease",
+                  }}
+                >
+                  {match[0]}
+                </button>
+              );
+            })
+          ) : (
+            <span style={{ color: C.inkSoft }}>
+              Your text will appear here as you type.
+            </span>
+          )}
+        </div>
       </section>
 
       {selectedPassage && (
